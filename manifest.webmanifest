@@ -1,0 +1,9 @@
+{
+  "name": "Canada Citizenship Study Guide",
+  "short_name": "Citizenship",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f1ec",
+  "theme_color": "#0f3d2e",
+  "lang": "en"
+}

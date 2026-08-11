@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Citizenship" />
+  <meta name="theme-color" content="#0f3d2e" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <title>Citizenship Study Guide</title>
+  <style>
+    :root {
+      --bg: #f3f1ec;
+      --card: #fff;
+      --text: #1a1a1a;
+      --soft: #666;
+      --green: #0f3d2e;
+      --green-soft: #e7f2ec;
+      --orange: #d96b2b;
+      --orange-soft: #fff1e7;
+      --line: #e6e1d8;
+      --shadow: 0 8px 24px rgba(15, 61, 46, .08);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 16px;
+      padding-bottom: 6.5rem;
+    }
+    .hero {
+      background: linear-gradient(160deg, #0f3d2e 0%, #1b5a43 100%);
+      color: #fff;
+      padding: 1.5rem 1.2rem 1.3rem;
+    }
+    .hero .eyebrow {
+      font-size: .75rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      opacity: .75;
+      margin: 0 0 .4rem;
+    }
+    .hero h1 {
+      margin: 0;
+      font-size: 1.7rem;
+      line-height: 1.15;
+      letter-spacing: -.02em;
+    }
+    .hero p { margin: .55rem 0 0; opacity: .9; font-size: .98rem; }
+    .score-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .6rem;
+      margin-top: 1rem;
+    }
+    .score {
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 14px;
+      padding: .7rem .5rem;
+      text-align: center;
+    }
+    .score b { display: block; font-size: 1.2rem; }
+    .score span { font-size: .72rem; opacity: .85; }
+    .tabs {
+      display: flex;
+      gap: .5rem;
+      overflow-x: auto;
+      padding: .85rem 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(243,241,236,.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .tabs button {
+      flex: 0 0 auto;
+      background: #fff;
+      color: var(--green);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: .55rem .9rem;
+      font-size: .88rem;
+      font-weight: 600;
+      font-family: inherit;
+    }
+    .tabs button.active {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+    }
+    main { padding: 1rem; max-width: 720px; margin: 0 auto; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.05rem;
+      margin-bottom: .9rem;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(0,0,0,.03);
+    }
+    .card h2 {
+      margin: 0 0 .35rem;
+      font-size: 1.25rem;
+      letter-spacing: -.01em;
+      color: var(--green);
+    }
+    .card .sub {
+      margin: 0 0 .9rem;
+      color: var(--soft);
+      font-size: .92rem;
+    }
+    .tip {
+      background: var(--orange-soft);
+      color: #6a3412;
+      border-radius: 14px;
+      padding: .85rem .95rem;
+      margin: .8rem 0 0;
+      font-size: .93rem;
+    }
+    .good {
+      background: var(--green-soft);
+      color: #184433;
+    }
+    .item {
+      display: flex;
+      gap: .75rem;
+      align-items: flex-start;
+      padding: .75rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .item:last-child { border-bottom: 0; padding-bottom: 0; }
+    .item:first-child { padding-top: 0; }
+    .num {
+      flex: 0 0 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--green-soft);
+      color: var(--green);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: .85rem;
+      margin-top: .1rem;
+    }
+    .item b { display: block; margin-bottom: .15rem; }
+    .item span { color: var(--soft); font-size: .92rem; }
+    .pill-wrap { display: flex; flex-wrap: wrap; gap: .45rem; margin: .3rem 0 .2rem; }
+    .pill {
+      background: var(--green-soft);
+      color: var(--green);
+      padding: .35rem .65rem;
+      border-radius: 999px;
+      font-size: .82rem;
+      font-weight: 600;
+    }
+    .fact {
+      background: #faf8f4;
+      border-radius: 14px;
+      padding: .85rem .9rem;
+      margin: .55rem 0;
+    }
+    .fact strong {
+      display: block;
+      color: var(--green);
+      margin-bottom: .2rem;
+      font-size: .95rem;
+    }
+    details.flash, details.more {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      margin: .6rem 0;
+      overflow: hidden;
+    }
+    details.flash summary, details.more summary {
+      list-style: none;
+      padding: 1rem;
+      font-weight: 650;
+      cursor: pointer;
+      position: relative;
+      padding-right: 2.8rem;
+    }
+    details.flash summary::-webkit-details-marker,
+    details.more summary::-webkit-details-marker { display: none; }
+    details.flash summary::after {
+      content: "Tap";
+      position: absolute;
+      right: .9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: .72rem;
+      font-weight: 700;
+      color: var(--orange);
+      background: var(--orange-soft);
+      padding: .25rem .5rem;
+      border-radius: 999px;
+    }
+    details.flash[open] summary::after {
+      content: "Hide";
+      background: var(--green-soft);
+      color: var(--green);
+    }
+    details.more summary {
+      background: #faf8f4;
+      color: var(--green);
+      font-size: .95rem;
+    }
+    details.more summary::after {
+      content: "+";
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.2rem;
+      color: var(--soft);
+    }
+    details.more[open] summary::after { content: "−"; }
+    details.flash .answer, details.more .body {
+      padding: 0 1rem 1rem;
+      font-size: .98rem;
+    }
+    details.flash .answer { color: #184433; }
+    details.flash .answer::before {
+      content: "Answer";
+      display: block;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--soft);
+      margin-bottom: .25rem;
+    }
+    details.more .body { color: var(--text); }
+    details.more .body .fact { margin-top: .55rem; }
+    .capital {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: .7rem 0;
+      border-bottom: 1px solid var(--line);
+      align-items: baseline;
+    }
+    .capital:last-child { border-bottom: 0; }
+    .capital .place { font-weight: 650; }
+    .capital .city { color: var(--soft); text-align: right; }
+    .check {
+      display: flex;
+      gap: .7rem;
+      align-items: flex-start;
+      padding: .7rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .check:last-child { border-bottom: 0; }
+    .check input {
+      width: 22px;
+      height: 22px;
+      margin-top: .1rem;
+      accent-color: var(--green);
+    }
+    .check label { flex: 1; font-size: .95rem; }
+    .progress-bar {
+      height: 10px;
+      background: #e8e4dc;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: .8rem 0 .4rem;
+    }
+    .progress-bar i {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #1b5a43, #2f8f68);
+      border-radius: 999px;
+      transition: width .25s ease;
+    }
+    #progressText { font-size: .85rem; color: var(--soft); margin: 0; }
+    .bottom {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      padding: .75rem 1rem calc(.75rem + env(safe-area-inset-bottom));
+      background: rgba(243,241,236,.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line);
+      display: flex;
+      gap: .55rem;
+      z-index: 30;
+    }
+    .bottom button {
+      flex: 1;
+      border: 0;
+      border-radius: 14px;
+      padding: .9rem .5rem;
+      font-size: .95rem;
+      font-weight: 700;
+      font-family: inherit;
+    }
+    .bottom .primary { background: var(--green); color: #fff; }
+    .bottom .secondary {
+      background: #fff;
+      color: var(--green);
+      border: 1px solid var(--line);
+    }
+    .tiny {
+      font-size: .8rem;
+      color: var(--soft);
+      text-align: center;
+      margin: 1rem 0 0;
+    }
+    .tag {
+      display: inline-block;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--orange);
+      background: var(--orange-soft);
+      padding: .2rem .45rem;
+      border-radius: 999px;
+      margin-bottom: .55rem;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111613;
+        --card: #1b211d;
+        --text: #f3f1ec;
+        --soft: #a8aea9;
+        --green: #8dccad;
+        --green-soft: #24352c;
+        --orange: #f0a06a;
+        --orange-soft: #3a2a1d;
+        --line: #2c342f;
+        --shadow: 0 8px 24px rgba(0,0,0,.25);
+      }
+      .hero { background: linear-gradient(160deg, #0b241b 0%, #163d2d 100%); }
+      .tabs { background: rgba(17,22,19,.92); }
+      .tabs button { background: #1b211d; color: var(--green); }
+      .tabs button.active { background: var(--green); color: #102018; }
+      .fact, details.more summary { background: #222925; }
+      .bottom { background: rgba(17,22,19,.95); }
+      .bottom .secondary { background: #1b211d; }
+      .tip { color: #ffd7b5; }
+      .good { color: #cce8d8; }
+      details.flash .answer { color: #cce8d8; }
+      .progress-bar { background: #2a322d; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <p class="eyebrow">From official Discover Canada PDF</p>
+    <h1>Study guide<br>made simple</h1>
+    <p>All facts below come from IRCC’s official guide. Deeper where the test loves to ask.</p>
+    <div class="score-row">
+      <div class="score"><b>20</b><span>questions</span></div>
+      <div class="score"><b>15</b><span>to pass</span></div>
+      <div class="score"><b>45</b><span>minutes</span></div>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="active" data-tab="start">Start</button>
+    <button data-tab="must">Must know</button>
+    <button data-tab="history">History</button>
+    <button data-tab="gov">Government</button>
+    <button data-tab="places">Places</button>
+    <button data-tab="quiz">Quiz</button>
+    <button data-tab="checklist">Checklist</button>
+  </div>
+
+  <main>
+    <!-- START -->
+    <div class="panel active" id="start">
+      <div class="card">
+        <h2>Hey — start here 👋</h2>
+        <p class="sub">This is a study version of the official Discover Canada guide — not random internet trivia.</p>
+        <div class="item">
+          <div class="num">1</div>
+          <div><b>Must know</b><span>Rights, symbols, who Canadians are</span></div>
+        </div>
+        <div class="item">
+          <div class="num">2</div>
+          <div><b>History</b><span>Big dates + people that show up often</span></div>
+        </div>
+        <div class="item">
+          <div class="num">3</div>
+          <div><b>Government</b><span>How voting, laws, and courts work</span></div>
+        </div>
+        <div class="item">
+          <div class="num">4</div>
+          <div><b>Places</b><span>Capitals + region hooks</span></div>
+        </div>
+        <div class="item">
+          <div class="num">5</div>
+          <div><b>Quiz</b><span>Tap to check yourself</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Your progress</h2>
+        <p class="sub">Checks save on this phone automatically.</p>
+        <div class="progress-bar"><i id="progressFill"></i></div>
+        <p id="progressText">0 of 14 topics done</p>
+      </div>
+
+      <div class="tip">
+        <strong>Note:</strong> The PDF may still say Queen Elizabeth II. Today the Sovereign is <strong>King Charles III</strong>. Also look up your current PM, Governor General, MP, Premier, and Mayor — the test can ask those.
+      </div>
+    </div>
+
+    <!-- MUST KNOW -->
+    <div class="panel" id="must">
+      <div class="card">
+        <div class="tag">High yield</div>
+        <h2>Canada is all 3</h2>
+        <div class="pill-wrap">
+          <span class="pill">Constitutional monarchy</span>
+          <span class="pill">Parliamentary democracy</span>
+          <span class="pill">Federal state</span>
+        </div>
+        <div class="tip good">
+          Key phrase from 1867 (British North America Act): <strong>Peace, Order and Good Government</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Where our rights come from</h2>
+        <div class="fact"><strong>Magna Carta (1215)</strong>Also called the Great Charter of Freedoms. Start of an 800-year tradition of ordered liberty.</div>
+        <div class="fact"><strong>Sources of Canadian law</strong>Laws from Parliament &amp; provinces · English common law · civil code of France · British unwritten constitution tradition</div>
+        <div class="fact"><strong>Habeas corpus</strong>Right to challenge unlawful detention by the state (from English common law)</div>
+        <div class="fact"><strong>Charter of Rights and Freedoms (1982)</strong>Entrenched in the Constitution. Opens with supremacy of God and the <b>rule of law</b>.</div>
+      </div>
+
+      <div class="card">
+        <h2>Fundamental freedoms</h2>
+        <div class="fact"><strong>1. Conscience &amp; religion</strong></div>
+        <div class="fact"><strong>2. Thought, belief, opinion &amp; expression</strong>Includes freedom of speech and of the press</div>
+        <div class="fact"><strong>3. Peaceful assembly</strong></div>
+        <div class="fact"><strong>4. Association</strong></div>
+      </div>
+
+      <div class="card">
+        <h2>Other important Charter rights</h2>
+        <div class="fact"><strong>Mobility rights</strong>Live and work anywhere in Canada · enter and leave freely · apply for a passport</div>
+        <div class="fact"><strong>Aboriginal peoples’ rights</strong>Charter rights do not take away Aboriginal or treaty rights</div>
+        <div class="fact"><strong>Official language rights</strong>English and French have equal status in Parliament and the government</div>
+        <div class="fact"><strong>Minority language education rights</strong></div>
+        <div class="fact"><strong>Multiculturalism</strong>A fundamental characteristic of Canadian heritage and identity</div>
+        <div class="tip good"><strong>Equality of women and men:</strong> equal under the law. Gender-based violence and forced marriage are crimes.</div>
+      </div>
+
+      <div class="card">
+        <h2>Responsibilities of citizenship</h2>
+        <div class="item"><div class="num">1</div><div><b>Obey the law</b><span>Rule of law — no person or group is above the law</span></div></div>
+        <div class="item"><div class="num">2</div><div><b>Take care of yourself &amp; family</b><span>Work hard; contribute to Canada’s prosperity</span></div></div>
+        <div class="item"><div class="num">3</div><div><b>Serve on a jury</b><span>Legally required if called</span></div></div>
+        <div class="item"><div class="num">4</div><div><b>Vote</b><span>Federal, provincial/territorial, and local elections</span></div></div>
+        <div class="item"><div class="num">5</div><div><b>Help others in the community</b><span>Volunteering</span></div></div>
+        <div class="item"><div class="num">6</div><div><b>Protect heritage &amp; environment</b><span>For future generations</span></div></div>
+        <div class="tip">There is <strong>no compulsory military service</strong>, but serving in the Forces, reserves, cadets, Coast Guard, police, or fire department is a valued way to contribute.</div>
+      </div>
+
+      <div class="card">
+        <h2>Who we are</h2>
+        <div class="fact"><strong>3 founding peoples</strong>Aboriginal · French · British</div>
+        <div class="fact"><strong>Aboriginal peoples = 3 groups</strong>First Nations (~65%) · Métis (~30%) · Inuit (~4%)</div>
+        <div class="fact"><strong>First Nations</strong>About half live on reserve land in about 600 communities; half live off-reserve</div>
+        <div class="fact"><strong>Métis</strong>Mixed Aboriginal and European ancestry · many in Prairie provinces · dialect = <b>Michif</b></div>
+        <div class="fact"><strong>Inuit</strong>Means <b>“the people”</b> · live across the Arctic</div>
+        <div class="fact"><strong>Royal Proclamation 1763</strong>King George III guaranteed Aboriginal territorial rights and treaty-making basis</div>
+        <div class="fact"><strong>Residential schools</strong>Federal apology in <b>2008</b></div>
+        <div class="fact"><strong>Official languages</strong>English and French · federal services must be available in both</div>
+        <div class="fact"><strong>Only officially bilingual province</strong>New Brunswick</div>
+        <div class="fact"><strong>Quebecois</strong>House of Commons recognized in 2006 that the Quebecois form a nation within a united Canada</div>
+      </div>
+
+      <details class="more">
+        <summary>More: Acadians, Anglophones, Francophones</summary>
+        <div class="body">
+          <div class="fact"><strong>Acadians</strong>Descendants of French colonists who settled the Maritimes from 1604. Many deported 1755–1763 (“Great Upheaval”). Culture still strong today.</div>
+          <div class="fact"><strong>Anglophones / Francophones</strong>Guide figures: about 18 million English first-language; about 7 million French first-language. Most Francophones live in Quebec; about 1 million also in Ontario, New Brunswick, Manitoba.</div>
+          <div class="fact"><strong>Quebec Act 1774</strong>Allowed Catholic religious freedom and public office · restored French civil law · kept British criminal law. A constitutional foundation of Canada.</div>
+          <div class="fact"><strong>Since the 1970s</strong>Most immigrants have come from Asian countries. Chinese languages are the 2nd most spoken at home in Vancouver and Toronto (after English).</div>
+        </div>
+      </details>
+
+      <div class="card">
+        <h2>Symbols (easy marks)</h2>
+        <div class="fact"><strong>Crown</strong>Symbol of the state for 400 years · part of Parliament, courts, police, Forces</div>
+        <div class="fact"><strong>Flag</strong>Raised <b>1965</b> · red-white-red · maple leaf · pattern from Royal Military College, Kingston</div>
+        <div class="fact"><strong>Red Ensign</strong>Served as Canadian flag for about 100 years before 1965</div>
+        <div class="fact"><strong>Maple leaf</strong>Canada’s best-known symbol (used by French Canadians since 1700s)</div>
+        <div class="fact"><strong>Fleur-de-lys</strong>French royalty / New France symbol · on Quebec flag (1948)</div>
+        <div class="fact"><strong>Beaver</strong>Hudson’s Bay Company symbol · on the 5-cent coin</div>
+        <div class="fact"><strong>Motto</strong><em>A mari usque ad mare</em> = from sea to sea</div>
+        <div class="fact"><strong>National colours</strong>Red and white (assigned 1921 by King George V)</div>
+        <div class="fact"><strong>O Canada</strong>First sung 1880 in Québec City · proclaimed national anthem in <b>1980</b></div>
+        <div class="fact"><strong>Royal anthem</strong>God Save the King / Queen</div>
+        <div class="fact"><strong>Hockey</strong>National winter sport · Stanley Cup donated by Lord Stanley in 1892</div>
+        <div class="fact"><strong>Lacrosse</strong>Official summer sport (first played by Aboriginal peoples)</div>
+        <div class="fact"><strong>Soccer</strong>Most registered players of any game in Canada</div>
+        <div class="fact"><strong>Victoria Cross</strong>Highest honour for bravery · awarded to 96 Canadians since 1854</div>
+        <div class="fact"><strong>Order of Canada</strong>Canada’s modern honours system began in <b>1967</b></div>
+        <div class="fact"><strong>Peace Tower</strong>Completed 1927 · memory of WWI · Books of Remembrance inside</div>
+        <div class="fact"><strong>Parliament Centre Block</strong>Burned in 1916 · rebuilt 1922 · Library is the only original part left</div>
+        <div class="fact"><strong>Canada Day</strong>July 1 (was called Dominion Day until 1982)</div>
+        <div class="fact"><strong>Victoria Day</strong>Monday before May 25 · Sovereign’s birthday</div>
+        <div class="fact"><strong>Remembrance Day</strong>Nov 11 at 11 a.m. · red poppy · honour those who served or died</div>
+      </div>
+
+      <details class="more">
+        <summary>More: Official Languages Act (1969)</summary>
+        <div class="body">
+          <p>Three main objectives:</p>
+          <div class="fact"><strong>1</strong>Equality of French and English in Parliament and the Government of Canada</div>
+          <div class="fact"><strong>2</strong>Maintain and develop official language minority communities</div>
+          <div class="fact"><strong>3</strong>Promote equality of French and English in Canadian society</div>
+        </div>
+      </details>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="panel" id="history">
+      <div class="card">
+        <div class="tag">High yield</div>
+        <h2>Big dates to memorize</h2>
+        <div class="fact"><strong>~1000</strong>Vikings reach Newfoundland/Labrador · l’Anse aux Meadows</div>
+        <div class="fact"><strong>1497</strong>John Cabot maps Canada’s East Coast for England</div>
+        <div class="fact"><strong>1534–1542</strong>Jacques Cartier explores St. Lawrence · <em>kanata</em> = “village”</div>
+        <div class="fact"><strong>1604</strong>First European settlement north of Florida (de Monts &amp; Champlain)</div>
+        <div class="fact"><strong>1608</strong>Champlain builds fortress at Québec City</div>
+        <div class="fact"><strong>1670</strong>Hudson’s Bay Company granted trading rights</div>
+        <div class="fact"><strong>1759</strong>Battle of the Plains of Abraham · Britain defeats France · Wolfe &amp; Montcalm both killed</div>
+        <div class="fact"><strong>1774</strong>Quebec Act</div>
+        <div class="fact"><strong>1776+</strong>United Empire Loyalists flee American Revolution to Canada (~40,000+)</div>
+        <div class="fact"><strong>1791</strong>Constitutional Act · Upper Canada (Ontario) &amp; Lower Canada (Quebec) · name “Canada” becomes official</div>
+        <div class="fact"><strong>1812–1814</strong>War of 1812 · Canada remains independent of the United States</div>
+        <div class="fact"><strong>1837–1838</strong>Rebellions · Lord Durham recommends responsible government</div>
+        <div class="fact"><strong>1840</strong>Upper + Lower Canada united as Province of Canada</div>
+        <div class="fact"><strong>1847–1849</strong>Responsible government achieved (Nova Scotia first; then United Canada)</div>
+        <div class="fact"><strong>July 1, 1867</strong><b>Confederation</b> · Ontario, Quebec, Nova Scotia, New Brunswick</div>
+        <div class="fact"><strong>1870</strong>Manitoba + Northwest Territories</div>
+        <div class="fact"><strong>1871</strong>British Columbia joins (after railway promise)</div>
+        <div class="fact"><strong>1873</strong>PEI joins · North West Mounted Police created</div>
+        <div class="fact"><strong>1885</strong>CPR last spike · second Métis uprising · Louis Riel executed</div>
+        <div class="fact"><strong>1898</strong>Yukon Territory</div>
+        <div class="fact"><strong>1905</strong>Alberta and Saskatchewan</div>
+        <div class="fact"><strong>1917</strong>Vimy Ridge (April 9) · “birth of a nation”</div>
+        <div class="fact"><strong>Nov 11, 1918</strong>Armistice · end of WWI</div>
+        <div class="fact"><strong>June 6, 1944</strong>D-Day · Canadians capture Juno Beach</div>
+        <div class="fact"><strong>1949</strong>Newfoundland and Labrador joins</div>
+        <div class="fact"><strong>1969</strong>Official Languages Act</div>
+        <div class="fact"><strong>1980 &amp; 1995</strong>Quebec sovereignty referendums defeated</div>
+        <div class="fact"><strong>1982</strong>Constitution patriated + Charter</div>
+        <div class="fact"><strong>1999</strong>Nunavut created</div>
+      </div>
+
+      <div class="card">
+        <h2>People the test likes</h2>
+        <div class="fact"><strong>Sir John A. Macdonald</strong>First Prime Minister · Father of Confederation · portrait on $10 bill</div>
+        <div class="fact"><strong>Sir George-Étienne Cartier</strong>Key architect of Confederation from Quebec</div>
+        <div class="fact"><strong>Sir Leonard Tilley</strong>Suggested the name “Dominion of Canada”</div>
+        <div class="fact"><strong>Sir Louis-Hippolyte La Fontaine</strong>First head of a responsible government in Canada (1849) · French language rights champion</div>
+        <div class="fact"><strong>Sir Wilfrid Laurier</strong>First French-Canadian PM · portrait on $5 bill · encouraged Western immigration</div>
+        <div class="fact"><strong>Louis Riel</strong>Métis leader · led Red River Resistance · seen as father of Manitoba</div>
+        <div class="fact"><strong>Chief Tecumseh / Sir Isaac Brock / Laura Secord</strong>War of 1812 heroes</div>
+        <div class="fact"><strong>Dr. Emily Stowe</strong>Founder of women’s suffrage movement in Canada · first Canadian woman to practise medicine in Canada</div>
+        <div class="fact"><strong>Agnes Macphail</strong>First woman MP (1921)</div>
+        <div class="fact"><strong>Sir Arthur Currie</strong>Canada’s greatest soldier (WWI)</div>
+        <div class="fact"><strong>John McCrae</strong>Wrote “In Flanders Fields” (1915)</div>
+        <div class="fact"><strong>Banting &amp; Best</strong>Discovered insulin</div>
+      </div>
+
+      <details class="more">
+        <summary>More: Responsible government (important concept)</summary>
+        <div class="body">
+          <div class="fact"><strong>Meaning</strong>Ministers of the Crown must have the support of a majority of the elected representatives in order to govern.</div>
+          <div class="fact"><strong>Today</strong>If the government loses a confidence vote in the assembly, it must resign (usually leading to an election).</div>
+          <div class="fact"><strong>Who pushed for it</strong>Reformers like La Fontaine, Robert Baldwin, and Joseph Howe.</div>
+        </div>
+      </details>
+
+      <details class="more">
+        <summary>More: Wars &amp; remembrance</summary>
+        <div class="body">
+          <div class="fact"><strong>War of 1812</strong>U.S. invaded · defended by British soldiers, Canadian volunteers, and First Nations · helped keep Canada independent of the U.S.</div>
+          <div class="fact"><strong>WWI</strong>More than 600,000 Canadians served · about 60,000 killed · Vimy Ridge April 1917</div>
+          <div class="fact"><strong>WWII</strong>More than 1 million served · about 44,000 killed · Dieppe 1942 · Hong Kong 1941 · Juno Beach 1944 · liberated Netherlands · RCN protected convoys in Battle of the Atlantic</div>
+          <div class="fact"><strong>Remembrance Day</strong>Honours over 1 million who served and about 110,000 who gave their lives (guide figures)</div>
+          <div class="fact"><strong>Women’s vote</strong>Manitoba first province in 1916 · most women 21+ federally in 1918 · Quebec women provincially in 1940</div>
+          <div class="fact"><strong>Japanese Canadians</strong>Forcibly relocated in WWII · federal apology and compensation in 1988</div>
+          <div class="fact"><strong>Chinese Head Tax</strong>Discriminatory entry fee after CPR · federal apology in 2006</div>
+        </div>
+      </details>
+
+      <details class="more">
+        <summary>More: Modern Canada extras</summary>
+        <div class="body">
+          <div class="fact"><strong>Quiet Revolution</strong>Rapid change in Quebec in the 1960s</div>
+          <div class="fact"><strong>Bank of Canada</strong>Created in 1934</div>
+          <div class="fact"><strong>Employment insurance</strong>Introduced federally in 1940 (then called unemployment insurance)</div>
+          <div class="fact"><strong>Canada/Quebec Pension Plans</strong>1965</div>
+          <div class="fact"><strong>Aboriginal vote</strong>Granted in 1960 · every citizen 18+ may vote today</div>
+          <div class="fact"><strong>NATO &amp; NORAD</strong>Canada joined Western defence alliances in the Cold War</div>
+          <div class="fact"><strong>Famous inventions</strong>Telephone idea (Bell) · insulin · pacemaker · Canadarm · snowmobile · standard time zones (Sir Sandford Fleming)</div>
+        </div>
+      </details>
+    </div>
+
+    <!-- GOVERNMENT -->
+    <div class="panel" id="gov">
+      <div class="card">
+        <div class="tag">High yield</div>
+        <h2>Who’s who</h2>
+        <div class="fact"><strong>Head of State</strong>The Sovereign (King or Queen)</div>
+        <div class="fact"><strong>Represents the Sovereign in Canada</strong>Governor General</div>
+        <div class="fact"><strong>Head of Government</strong>Prime Minister</div>
+        <div class="fact"><strong>Cabinet</strong>PM + ministers · run federal departments · prepare budget · propose most new laws</div>
+        <div class="fact"><strong>Parliament has 3 parts</strong>Sovereign · Senate · House of Commons</div>
+        <div class="fact"><strong>3 branches of government</strong>Executive · Legislative · Judicial</div>
+        <div class="fact"><strong>Province</strong>Lieutenant Governor (represents Sovereign) + Premier + elected legislature</div>
+        <div class="fact"><strong>Territory</strong>Commissioner (represents federal government) + Premier</div>
+      </div>
+
+      <div class="card">
+        <h2>3 levels — who does what</h2>
+        <div class="fact"><strong>Federal</strong>National defence · foreign policy · citizenship · policing (federal) · criminal justice · international trade · Aboriginal affairs · currency · postal service · immigration (shared) · agriculture (shared) · environment (shared)</div>
+        <div class="fact"><strong>Provincial / territorial</strong>Education · health care · natural resources · highways · property &amp; civil rights · policing in Ontario &amp; Quebec · immigration/agriculture/environment (shared)</div>
+        <div class="fact"><strong>Municipal</strong>By-laws · roads · snow removal · firefighting · transit · recycling · local planning · emergency services</div>
+        <div class="fact"><strong>First Nations</strong>Band chiefs and councillors · housing, schools, and other services on reserves</div>
+      </div>
+
+      <div class="card">
+        <h2>How a bill becomes law</h2>
+        <div class="item"><div class="num">1</div><div><b>First reading</b><span>Bill is introduced and printed</span></div></div>
+        <div class="item"><div class="num">2</div><div><b>Second reading</b><span>Debate the principle</span></div></div>
+        <div class="item"><div class="num">3</div><div><b>Committee</b><span>Study clause by clause</span></div></div>
+        <div class="item"><div class="num">4</div><div><b>Report stage</b><span>More amendments possible</span></div></div>
+        <div class="item"><div class="num">5</div><div><b>Third reading</b><span>Final debate and vote</span></div></div>
+        <div class="item"><div class="num">6</div><div><b>Senate</b><span>Similar process</span></div></div>
+        <div class="item"><div class="num">7</div><div><b>Royal Assent</b><span>Becomes law</span></div></div>
+      </div>
+
+      <div class="card">
+        <h2>Elections — know this cold</h2>
+        <p class="sub">To vote federally you must be:</p>
+        <div class="item"><div class="num">1</div><div><b>A Canadian citizen</b></div></div>
+        <div class="item"><div class="num">2</div><div><b>At least 18 on voting day</b></div></div>
+        <div class="item"><div class="num">3</div><div><b>On the voters’ list</b></div></div>
+        <div class="fact"><strong>Riding / constituency</strong>Geographic area that elects one MP</div>
+        <div class="fact"><strong>Winner</strong>Candidate with the most votes becomes the MP</div>
+        <div class="fact"><strong>After election</strong>Leader of the party with the most seats is usually invited by the Governor General to form government and becomes PM</div>
+        <div class="fact"><strong>Majority government</strong>Party holds at least half the seats</div>
+        <div class="fact"><strong>Minority government</strong>Party holds less than half the seats</div>
+        <div class="fact"><strong>Official Opposition</strong>Largest opposition party (also called Her/His Majesty’s Loyal Opposition)</div>
+        <div class="fact"><strong>Secret ballot</strong>No one can watch you vote or force you to say how you voted</div>
+        <div class="fact"><strong>How to mark ballot</strong>Put an <b>X</b> in the circle beside your candidate</div>
+        <div class="tip good">Federal elections are normally every 4 years (third Monday in October), but the PM can ask the Governor General to call one earlier.</div>
+      </div>
+
+      <details class="more">
+        <summary>More: Voting day steps</summary>
+        <div class="body">
+          <div class="fact"><strong>1</strong>Get voter information card (when/where to vote)</div>
+          <div class="fact"><strong>2</strong>No card? Call local elections office or Elections Canada</div>
+          <div class="fact"><strong>3</strong>Can vote at advance polls or by special ballot</div>
+          <div class="fact"><strong>4</strong>Bring card + proof of identity and address</div>
+          <div class="fact"><strong>5</strong>Mark X · fold ballot · put in ballot box</div>
+        </div>
+      </details>
+
+      <div class="card">
+        <h2>Justice system</h2>
+        <div class="fact"><strong>Innocent until proven guilty</strong></div>
+        <div class="fact"><strong>Due process</strong>Government must respect all legal rights a person is entitled to</div>
+        <div class="fact"><strong>Law applies to everyone</strong>Including judges, politicians, and police</div>
+        <div class="fact"><strong>Who makes / settles / enforces</strong>Elected representatives make laws · courts settle disputes · police enforce</div>
+        <div class="fact"><strong>Supreme Court of Canada</strong>Highest court</div>
+        <div class="fact"><strong>Federal Court</strong>Matters concerning the federal government</div>
+        <div class="fact"><strong>RCMP</strong>Enforce federal laws everywhere · act as provincial police in all provinces/territories except Ontario and Quebec</div>
+        <div class="fact"><strong>Questioning police</strong>Yes — you can question police about their service or conduct</div>
+        <div class="fact"><strong>Legal aid</strong>If you cannot pay a lawyer, low-cost/free help may be available</div>
+      </div>
+
+      <div class="card">
+        <h2>Economy</h2>
+        <div class="item"><div class="num">1</div><div><b>Service industries</b><span>More than 75% of working Canadians</span></div></div>
+        <div class="item"><div class="num">2</div><div><b>Manufacturing</b><span>Cars, aerospace, food, tech, paper, etc.</span></div></div>
+        <div class="item"><div class="num">3</div><div><b>Natural resources</b><span>Forestry, fishing, agriculture, mining, energy</span></div></div>
+        <div class="fact"><strong>Largest trading partner</strong>United States · over three-quarters of Canadian exports</div>
+        <div class="fact"><strong>Free trade</strong>Canada–U.S. free trade 1988 · NAFTA with Mexico in 1994 (as stated in the guide)</div>
+        <div class="fact"><strong>G8</strong>Guide lists Canada among leading industrialized countries</div>
+      </div>
+    </div>
+
+    <!-- PLACES -->
+    <div class="panel" id="places">
+      <div class="card">
+        <div class="tag">High yield</div>
+        <h2>Canada basics</h2>
+        <div class="fact"><strong>Size</strong>2nd largest country on earth · about 10 million km²</div>
+        <div class="fact"><strong>Oceans</strong>Pacific (west) · Atlantic (east) · Arctic (north)</div>
+        <div class="fact"><strong>Structure</strong>10 provinces + 3 territories</div>
+        <div class="fact"><strong>Capital</strong>Ottawa · chosen by Queen Victoria in 1857</div>
+        <div class="fact"><strong>5 regions</strong>Atlantic · Central · Prairies · West Coast · Northern Territories</div>
+      </div>
+
+      <div class="card">
+        <h2>Capitals</h2>
+        <div class="capital"><span class="place">Newfoundland &amp; Labrador</span><span class="city">St. John’s</span></div>
+        <div class="capital"><span class="place">Prince Edward Island</span><span class="city">Charlottetown</span></div>
+        <div class="capital"><span class="place">Nova Scotia</span><span class="city">Halifax</span></div>
+        <div class="capital"><span class="place">New Brunswick</span><span class="city">Fredericton</span></div>
+        <div class="capital"><span class="place">Quebec</span><span class="city">Québec City</span></div>
+        <div class="capital"><span class="place">Ontario</span><span class="city">Toronto</span></div>
+        <div class="capital"><span class="place">Manitoba</span><span class="city">Winnipeg</span></div>
+        <div class="capital"><span class="place">Saskatchewan</span><span class="city">Regina</span></div>
+        <div class="capital"><span class="place">Alberta</span><span class="city">Edmonton</span></div>
+        <div class="capital"><span class="place">British Columbia</span><span class="city">Victoria</span></div>
+        <div class="capital"><span class="place">Nunavut</span><span class="city">Iqaluit</span></div>
+        <div class="capital"><span class="place">Northwest Territories</span><span class="city">Yellowknife</span></div>
+        <div class="capital"><span class="place">Yukon</span><span class="city">Whitehorse</span></div>
+      </div>
+
+      <div class="card">
+        <h2>Region hooks (very testable)</h2>
+        <div class="fact"><strong>Newfoundland &amp; Labrador</strong>Most easterly point · own time zone · fisheries · offshore oil &amp; gas · oldest colony of the British Empire</div>
+        <div class="fact"><strong>PEI</strong>Smallest province · birthplace of Confederation · potatoes · Confederation Bridge · Anne of Green Gables</div>
+        <div class="fact"><strong>Nova Scotia</strong>Most populous Atlantic province · Bay of Fundy highest tides · Halifax = largest naval base / major east-coast port</div>
+        <div class="fact"><strong>New Brunswick</strong>Only officially bilingual province · about 1/3 French-speaking · founded by Loyalists</div>
+        <div class="fact"><strong>Quebec</strong>Mostly French-speaking · largest hydroelectricity producer · main pulp &amp; paper producer · Montreal = Canada’s 2nd largest city</div>
+        <div class="fact"><strong>Ontario</strong>More than 1/3 of Canadians · Toronto = largest city + financial centre · largest Francophone population outside Quebec · Great Lakes</div>
+        <div class="fact"><strong>Central Canada (ON + QC)</strong>More than half of Canadians live here · produce more than 3/4 of manufactured goods</div>
+        <div class="fact"><strong>Manitoba</strong>Agriculture, mining, hydro · Winnipeg · large Ukrainian &amp; Aboriginal populations</div>
+        <div class="fact"><strong>Saskatchewan</strong>“Breadbasket” / wheat province · 40% of Canada’s arable land · richest uranium &amp; potash · RCMP training academy in Regina</div>
+        <div class="fact"><strong>Alberta</strong>Most populous Prairie province · largest oil &amp; gas · Banff National Park (1885) · major beef producer</div>
+        <div class="fact"><strong>British Columbia</strong>Pacific gateway · Port of Vancouver busiest · most valuable forestry industry · Victoria = Pacific naval HQ</div>
+        <div class="fact"><strong>Nunavut</strong>Means “our land” · created 1999 · about 85% Inuit · Inuktitut official language</div>
+        <div class="fact"><strong>Northwest Territories</strong>Yellowknife = “diamond capital of North America” · Mackenzie River (very long river system)</div>
+        <div class="fact"><strong>Yukon</strong>Gold Rush 1890s · coldest Canadian temperature (−63°C) · Mount Logan = highest mountain in Canada</div>
+        <div class="fact"><strong>The North</strong>About 1/3 of Canada’s land · only about 100,000 people · “Land of the Midnight Sun”</div>
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="panel" id="quiz">
+      <div class="card">
+        <h2>Practice quiz</h2>
+        <p class="sub">Try to answer out loud first. Then tap.</p>
+
+        <details class="flash"><summary>Name 3 responsibilities of citizenship</summary><div class="answer">Obey the law · take care of yourself/family · serve on a jury (also: vote, volunteer, protect environment)</div></details>
+        <details class="flash"><summary>Name 4 fundamental freedoms</summary><div class="answer">Conscience/religion · thought/belief/opinion/expression · peaceful assembly · association</div></details>
+        <details class="flash"><summary>What is habeas corpus?</summary><div class="answer">The right to challenge unlawful detention by the state</div></details>
+        <details class="flash"><summary>What are mobility rights?</summary><div class="answer">Live/work anywhere in Canada, enter and leave freely, apply for a passport</div></details>
+        <details class="flash"><summary>Two key documents with our rights?</summary><div class="answer">Magna Carta (Great Charter of Freedoms) and the Canadian Charter of Rights and Freedoms</div></details>
+        <details class="flash"><summary>What does the Remembrance Day poppy mean?</summary><div class="answer">Remember Canadians who served or died in wars</div></details>
+        <details class="flash"><summary>Founding peoples of Canada?</summary><div class="answer">Aboriginal, French, and British</div></details>
+        <details class="flash"><summary>Who are the Métis?</summary><div class="answer">Distinct people of mixed Aboriginal and European ancestry; many speak Michif</div></details>
+        <details class="flash"><summary>What does “Inuit” mean?</summary><div class="answer">“The people”</div></details>
+        <details class="flash"><summary>Only officially bilingual province?</summary><div class="answer">New Brunswick</div></details>
+        <details class="flash"><summary>What is Confederation?</summary><div class="answer">Joining of colonies into the Dominion of Canada on July 1, 1867</div></details>
+        <details class="flash"><summary>First 4 provinces in 1867?</summary><div class="answer">Ontario, Quebec, Nova Scotia, New Brunswick</div></details>
+        <details class="flash"><summary>Who was Canada’s first Prime Minister?</summary><div class="answer">Sir John A. Macdonald</div></details>
+        <details class="flash"><summary>Who was Sir Louis-Hippolyte La Fontaine?</summary><div class="answer">First leader of a responsible government in Canada; champion of French language rights</div></details>
+        <details class="flash"><summary>What is responsible government?</summary><div class="answer">Ministers must have the support of a majority of elected representatives</div></details>
+        <details class="flash"><summary>What did the CPR symbolize?</summary><div class="answer">Unity from sea to sea</div></details>
+        <details class="flash"><summary>What did Banting and Best discover?</summary><div class="answer">Insulin, a hormone used to treat diabetes</div></details>
+        <details class="flash"><summary>What is a constitutional monarchy?</summary><div class="answer">Head of State is a hereditary Sovereign who reigns according to the Constitution</div></details>
+        <details class="flash"><summary>King/Queen vs Prime Minister?</summary><div class="answer">Sovereign = Head of State · Prime Minister = Head of Government</div></details>
+        <details class="flash"><summary>What are the 3 parts of Parliament?</summary><div class="answer">Sovereign, Senate, and House of Commons</div></details>
+        <details class="flash"><summary>What are the 3 branches of government?</summary><div class="answer">Executive, Legislative, Judicial</div></details>
+        <details class="flash"><summary>What are the 3 levels of government?</summary><div class="answer">Federal, provincial/territorial, municipal</div></details>
+        <details class="flash"><summary>Name one federal responsibility and one provincial</summary><div class="answer">Federal example: defence/citizenship/criminal law · Provincial example: education/health/highways</div></details>
+        <details class="flash"><summary>How are MPs chosen?</summary><div class="answer">Elected by voters in their local constituency/riding</div></details>
+        <details class="flash"><summary>Who can vote in a federal election?</summary><div class="answer">Canadian citizen, 18 or older on voting day, and on the voters’ list</div></details>
+        <details class="flash"><summary>Must you tell others how you voted?</summary><div class="answer">No — voting is by secret ballot</div></details>
+        <details class="flash"><summary>Which party forms government after an election?</summary><div class="answer">Usually the party with the most seats; its leader becomes Prime Minister</div></details>
+        <details class="flash"><summary>What is a majority government?</summary><div class="answer">The governing party holds at least half the seats in the House of Commons</div></details>
+        <details class="flash"><summary>What is the Official Opposition?</summary><div class="answer">The opposition party with the most seats</div></details>
+        <details class="flash"><summary>Highest court in Canada?</summary><div class="answer">Supreme Court of Canada</div></details>
+        <details class="flash"><summary>What does the RCMP do?</summary><div class="answer">Enforce federal laws across Canada and serve as provincial police everywhere except Ontario and Quebec</div></details>
+        <details class="flash"><summary>Can you question police about their conduct?</summary><div class="answer">Yes</div></details>
+        <details class="flash"><summary>When was the Canadian flag raised?</summary><div class="answer">1965</div></details>
+        <details class="flash"><summary>Canada’s motto?</summary><div class="answer">A mari usque ad mare — from sea to sea</div></details>
+        <details class="flash"><summary>When did O Canada become the national anthem?</summary><div class="answer">1980</div></details>
+        <details class="flash"><summary>Highest honour a Canadian can receive?</summary><div class="answer">Victoria Cross</div></details>
+        <details class="flash"><summary>National winter sport? Official summer sport?</summary><div class="answer">Hockey · Lacrosse</div></details>
+        <details class="flash"><summary>Atlantic provinces?</summary><div class="answer">Newfoundland &amp; Labrador, PEI, Nova Scotia, New Brunswick</div></details>
+        <details class="flash"><summary>What does Nunavut mean and when was it created?</summary><div class="answer">“Our land” · 1999</div></details>
+        <details class="flash"><summary>Where is the RCMP training academy?</summary><div class="answer">Regina, Saskatchewan</div></details>
+        <details class="flash"><summary>Who chooses the capital, Ottawa, originally?</summary><div class="answer">Queen Victoria (1857)</div></details>
+        <details class="flash"><summary>Final step for a bill to become law?</summary><div class="answer">Royal Assent</div></details>
+        <details class="flash"><summary>What % of jobs are in service industries?</summary><div class="answer">More than 75%</div></details>
+        <details class="flash"><summary>Canada’s largest trading partner?</summary><div class="answer">The United States</div></details>
+      </div>
+    </div>
+
+    <!-- CHECKLIST -->
+    <div class="panel" id="checklist">
+      <div class="card">
+        <h2>Study checklist</h2>
+        <p class="sub">Tick these off as you go. Saved on this phone.</p>
+        <div class="check"><input type="checkbox" id="c1" data-check><label for="c1">Rights + 4 fundamental freedoms</label></div>
+        <div class="check"><input type="checkbox" id="c2" data-check><label for="c2">6 responsibilities of citizenship</label></div>
+        <div class="check"><input type="checkbox" id="c3" data-check><label for="c3">Founding peoples + First Nations / Métis / Inuit</label></div>
+        <div class="check"><input type="checkbox" id="c4" data-check><label for="c4">Charter (1982), Magna Carta, habeas corpus</label></div>
+        <div class="check"><input type="checkbox" id="c5" data-check><label for="c5">Confederation date, first 4 provinces, first PM</label></div>
+        <div class="check"><input type="checkbox" id="c6" data-check><label for="c6">Responsible government + La Fontaine</label></div>
+        <div class="check"><input type="checkbox" id="c7" data-check><label for="c7">Vimy, D-Day / Juno, Remembrance Day</label></div>
+        <div class="check"><input type="checkbox" id="c8" data-check><label for="c8">Head of State vs PM; 3 branches; 3 levels</label></div>
+        <div class="check"><input type="checkbox" id="c9" data-check><label for="c9">Voting rules + secret ballot + majority/minority</label></div>
+        <div class="check"><input type="checkbox" id="c10" data-check><label for="c10">Justice: Supreme Court, RCMP, due process</label></div>
+        <div class="check"><input type="checkbox" id="c11" data-check><label for="c11">Symbols: flag, motto, anthem, beaver, sports</label></div>
+        <div class="check"><input type="checkbox" id="c12" data-check><label for="c12">All capitals + region hooks</label></div>
+        <div class="check"><input type="checkbox" id="c13" data-check><label for="c13">Finished the practice quiz at least once</label></div>
+        <div class="check"><input type="checkbox" id="c14" data-check><label for="c14">Looked up current PM, GG, MP, Premier, Mayor</label></div>
+      </div>
+
+      <div class="card">
+        <h2>Fill these in (current names)</h2>
+        <div class="fact"><strong>Prime Minister</strong>_______________</div>
+        <div class="fact"><strong>Governor General</strong>_______________</div>
+        <div class="fact"><strong>My MP / riding</strong>_______________</div>
+        <div class="fact"><strong>Premier</strong>_______________</div>
+        <div class="fact"><strong>Lieutenant Governor</strong>_______________</div>
+        <div class="fact"><strong>My mayor</strong>_______________</div>
+        <div class="fact"><strong>My province capital</strong>_______________</div>
+      </div>
+
+      <p class="tiny">Source: Discover Canada – The Rights and Responsibilities of Citizenship (IRCC)<br>Good luck — you’ve got this</p>
+    </div>
+  </main>
+
+  <div class="bottom">
+    <button class="secondary" id="prevBtn">Back</button>
+    <button class="primary" id="nextBtn">Next section</button>
+  </div>
+
+  <script>
+    const order = ["start", "must", "history", "gov", "places", "quiz", "checklist"];
+    const labels = {
+      start: "Start",
+      must: "Must know",
+      history: "History",
+      gov: "Government",
+      places: "Places",
+      quiz: "Quiz",
+      checklist: "Checklist"
+    };
+    let current = "start";
+    const tabs = document.getElementById("tabs");
+    const buttons = [...tabs.querySelectorAll("button")];
+
+    function show(tab) {
+      current = tab;
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === tab));
+      buttons.forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      const activeBtn = buttons.find(b => b.dataset.tab === tab);
+      if (activeBtn) activeBtn.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      updateNav();
+    }
+    function updateNav() {
+      const i = order.indexOf(current);
+      document.getElementById("prevBtn").disabled = i === 0;
+      document.getElementById("prevBtn").style.opacity = i === 0 ? .45 : 1;
+      document.getElementById("nextBtn").textContent =
+        i === order.length - 1 ? "Back to Start" : "Next: " + labels[order[i + 1]];
+    }
+    buttons.forEach(b => b.addEventListener("click", () => show(b.dataset.tab)));
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      const i = order.indexOf(current);
+      if (i > 0) show(order[i - 1]);
+    });
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      const i = order.indexOf(current);
+      if (i < order.length - 1) show(order[i + 1]);
+      else show("start");
+    });
+
+    const checks = [...document.querySelectorAll("[data-check]")];
+    const KEY = "citizenship-guide-checks-v2";
+    function loadChecks() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+        checks.forEach(c => { c.checked = !!saved[c.id]; });
+      } catch (_) {}
+      updateProgress();
+    }
+    function saveChecks() {
+      const data = {};
+      checks.forEach(c => { data[c.id] = c.checked; });
+      localStorage.setItem(KEY, JSON.stringify(data));
+      updateProgress();
+    }
+    function updateProgress() {
+      const done = checks.filter(c => c.checked).length;
+      const total = checks.length;
+      document.getElementById("progressFill").style.width = ((done / total) * 100) + "%";
+      document.getElementById("progressText").textContent = done + " of " + total + " topics done";
+    }
+    checks.forEach(c => c.addEventListener("change", saveChecks));
+    loadChecks();
+    updateNav();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
